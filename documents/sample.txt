@@ -1,0 +1,7 @@
+Meera Sawantdesai is a Software Engineer with 2 years of experience in .NET development.
+
+She has worked on desktop application development, FastAPI, REST APIs, Python, LangChain, and Google Gemini.
+
+She is currently transitioning into AI Engineering and building projects involving LLMs, RAG, AI Agents, and LangGraph.
+
+Her goal is to become an AI Engineer specializing in Generative AI and Agentic AI systems.
