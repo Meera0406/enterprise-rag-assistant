@@ -1,0 +1,5 @@
+FastAPI is a modern Python web framework.
+
+It is asynchronous.
+
+FastAPI automatically generates Swagger documentation.

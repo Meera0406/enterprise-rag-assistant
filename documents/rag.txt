@@ -1,0 +1,9 @@
+Retrieval Augmented Generation combines
+
+retrieval
+
+and
+
+large language models
+
+to answer questions using external documents.

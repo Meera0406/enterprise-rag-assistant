@@ -1,23 +1,66 @@
-from langchain_core.output_parsers import StrOutputParser
-from langchain_google_genai import ChatGoogleGenerativeAI
-
-from app.config import GEMINI_API_KEY, MODEL_NAME
-from app.prompts import rag_prompt
-
-llm = ChatGoogleGenerativeAI(
-    model=MODEL_NAME,
-    google_api_key=GEMINI_API_KEY,
+from app.reader import load_documents
+from app.splitter import split_documents
+from app.embeddings import (
+    create_embeddings,
+    create_query_embedding
 )
+from app.vector_store import (
+    create_vector_store,
+    save_vector_store,
+    load_vector_store
+)
+from app.retriever import retrieve
+from app.generator import generate_answer
 
-parser = StrOutputParser()
 
-chain = rag_prompt | llm | parser
+class RAGPipeline:
 
+    def __init__(self):
 
-def ask_document(document, question):
-    return chain.invoke(
-        {
-            "document": document,
-            "question": question,
+        documents = load_documents("documents")
+
+        self.chunks = split_documents(documents)
+
+        self.index = load_vector_store()
+
+        if self.index is None:
+
+            vectors = create_embeddings(
+                self.chunks
+            )
+
+            self.index = create_vector_store(
+                vectors
+            )
+
+            save_vector_store(
+                self.index
+            )
+
+    def ask(self, question):
+
+        query_embedding = create_query_embedding(
+            question
+        )
+
+        results = retrieve(
+            query_embedding,
+            self.index,
+            self.chunks,
+            k=3
+        )
+
+        answer = generate_answer(
+            question,
+            results
+        )
+
+        sources = list({
+            result["source"]
+            for result in results
+        })
+
+        return {
+            "answer": answer,
+            "sources": sources
         }
-    )
